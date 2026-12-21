@@ -3,7 +3,7 @@ import re
 import httpx
 from bs4 import BeautifulSoup
 from markdownify import markdownify as md
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import TimeoutError as PlaywrightTimeout, sync_playwright
 
 HEADERS = {
     "User-Agent": (
@@ -13,14 +13,15 @@ HEADERS = {
     "Accept-Language": "en-IN,en;q=0.9",
 }
 
+
 def clean_html_to_markdown(html: str) -> str:
     soup = BeautifulSoup(html, "html.parser")
-    for tag in soup(["script", "style", "nav", "footer", "header", "noscript", "svg", "iframe"]):
+    for tag in soup(["script", "style", "nav", "footer", "header", "noscript", "svg", "iframe", "form"]):
         tag.decompose()
-    # Keep primarily tables + nearby headings/notes to maximize signal-to-noise
-    text_md = md(str(soup), heading_style="ATX")
-    # Collapse excessive whitespace for deterministic hashing
+    # Strip <a> and <img> markup so long URLs/megamenus don't eat into the LLM character budget
+    text_md = md(str(soup), heading_style="ATX", strip=["a", "img"])
     return re.sub(r"\n{3,}", "\n\n", text_md).strip()
+
 
 def fetch_page_markdown(url: str, mode: str) -> str:
     if mode == "httpx":
@@ -33,14 +34,22 @@ def fetch_page_markdown(url: str, mode: str) -> str:
         browser = p.chromium.launch(headless=True, args=["--disable-blink-features=AutomationControlled"])
         context = browser.new_context(user_agent=HEADERS["User-Agent"], locale="en-IN")
         page = context.new_page()
-        page.goto(url, wait_until="networkidle", timeout=45000)
-        page.wait_for_timeout(2500)  # Let AEM/Liferay tables settle
+        page.goto(url, wait_until="domcontentloaded", timeout=45000)
+        try:
+            page.wait_for_selector("table", timeout=15000)
+        except PlaywrightTimeout:
+            pass
+        try:
+            page.wait_for_load_state("networkidle", timeout=15000)
+        except PlaywrightTimeout:
+            pass
+        page.wait_for_timeout(2000)
         html = page.content()
         browser.close()
         return clean_html_to_markdown(html)
 
+
 def compute_rate_hash(markdown_text: str) -> str:
-    # Hash only lines containing digits/% or 'w.e.f' so unrelated copy edits don't trigger re-scrapes
     rate_lines = [
         line.strip()
         for line in markdown_text.splitlines()
