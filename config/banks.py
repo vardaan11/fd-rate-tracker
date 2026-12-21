@@ -14,6 +14,7 @@ BANKS = {
         "name": "HDFC Bank",
         "url": "https://www.hdfc.bank.in/fixed-deposit/fd-interest-rate",
         "fetch_mode": "playwright",
+        "stop_before": ">=3 Crore",
         "hints": (
             "Extract ONLY Regular Domestic FD rates for deposits below Rs 3 Crore (callable). "
             "Ignore Non-Withdrawable FDs and slabs >= 3 Crore."
