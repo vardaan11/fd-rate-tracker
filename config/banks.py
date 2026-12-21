@@ -1,7 +1,7 @@
 BANKS = {
     "SBI": {
         "name": "State Bank of India",
-        "url": "https://sbi.bank.in/web/interest-rates/interest-rates/deposit-rates",
+        "url": "https://sbi.bank.in/web/interest-rates/deposit-rates/retail-domestic-term-deposits",
         "fallback_url": "https://sbi.co.in/web/interest-rates/interest-rates/deposit-rates",
         "fetch_mode": "playwright",
         "hints": (
