@@ -147,13 +147,14 @@
       const targetDays = targetDaysVal ? parseInt(targetDaysVal, 10) : null;
 
       const allRows = [];
-      Object.values(rawData.banks || {}).forEach(bank => {
-        if (bankFilter !== "ALL" && bank.bank_code !== bankFilter) return;
+      Object.entries(rawData.banks || {}).forEach(([key, bank]) => {
+        const code = (bank.bank_code || key).toUpperCase();
+        if (bankFilter !== "ALL" && code !== bankFilter.toUpperCase()) return;
         (bank.rates || []).forEach(r => {
-          if (targetDays !== null && !(targetDays >= r.min_days && targetDays <= r.max_days)) return;
-          const nominal = getRate(r, tier);
-          allRows.push({
-            bank_code: bank.bank_code,
+        if (targetDays !== null && !(targetDays >= r.min_days && targetDays <= r.max_days)) return;
+        const nominal = getRate(r, tier);
+        allRows.push({
+            bank_code: code,
             source_url: bank.source_url,
             effective_date: bank.effective_date || "—",
             raw_tenure: r.raw_tenure,
