@@ -37,6 +37,7 @@ BANKS = {
             "IMPORTANT: This table only shows general rates; check the text below the table for the "
             "additional Senior Citizen (+0.50%) and Super Senior Citizen (+0.75%) spread and compute them explicitly. "
             "Ignore Savings Bank rates and Non-Callable (>1 Cr) columns."
+            "Skip any tenure row where the Callable rate says 'NO Slab' or is blank."
         ),
     },
     "PNB": {
