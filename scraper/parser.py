@@ -106,6 +106,9 @@ def parse_rates_with_llm(bank_code: str, bank_cfg: dict, markdown_text: str) -> 
 
     print(f"[{bank_code}] Received response from {used_model}", flush=True)
     snapshot = BankRateSnapshot.model_validate_json(response.text)
+    snapshot.bank_code = bank_code.upper()
+    snapshot.bank_name = bank_cfg["name"]
+    snapshot.source_url = bank_cfg["url"]
 
     if len(snapshot.rates) < 6:
         raise ValueError(
