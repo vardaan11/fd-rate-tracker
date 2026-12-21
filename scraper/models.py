@@ -1,6 +1,7 @@
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import Optional
 from pydantic import BaseModel, Field, computed_field, model_validator
+
 
 class TenureRate(BaseModel):
     raw_tenure: str = Field(..., description="Exact tenure label as shown on bank website")
@@ -9,7 +10,7 @@ class TenureRate(BaseModel):
     general_rate: float = Field(..., ge=2.0, le=10.5)
     senior_rate: float = Field(..., ge=2.0, le=11.0)
     super_senior_rate: Optional[float] = Field(None, ge=2.0, le=11.5)
-    is_special_scheme: bool = Field(False, description="True for exact-day special FDs like 444d, 555d, 680d")
+    is_special_scheme: bool = Field(False, description="True for exact-day special FDs like 444d, 555d, 680d, 777d")
     scheme_name: Optional[str] = None
 
     @model_validator(mode="after")
@@ -21,8 +22,7 @@ class TenureRate(BaseModel):
         if self.super_senior_rate is not None and self.super_senior_rate < self.senior_rate:
             raise ValueError("super_senior_rate cannot be lower than senior_rate")
         return self
-    
-    # Inside TenureRate:
+
     @computed_field
     @property
     def effective_yield_general(self) -> float:
@@ -39,11 +39,12 @@ class TenureRate(BaseModel):
             return round(self.senior_rate, 2)
         return round((((1 + r / 4) ** 4) - 1) * 100, 2)
 
+
 class BankRateSnapshot(BaseModel):
     bank_code: str
     bank_name: str
     source_url: str
     slab: str = "Below 3 Cr (Callable)"
     effective_date: Optional[str] = Field(None, description="ISO YYYY-MM-DD w.e.f. date found on page")
-    scraped_at: str = Field(default_factory=lambda: datetime.utcnow().isoformat() + "Z")
-    rates: list[TenureRate] = Field(..., min_length=6)
+    scraped_at: str = Field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
+    rates: list[TenureRate] = Field(default_factory=list)
