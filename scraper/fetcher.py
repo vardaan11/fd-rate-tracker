@@ -1,3 +1,27 @@
+import hashlib
+import re
+import httpx
+from bs4 import BeautifulSoup
+from markdownify import markdownify as md
+from playwright.sync_api import TimeoutError as PlaywrightTimeout, sync_playwright
+
+HEADERS = {
+    "User-Agent": (
+        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
+        "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
+    ),
+    "Accept-Language": "en-IN,en;q=0.9",
+}
+
+
+def clean_html_to_markdown(html: str) -> str:
+    soup = BeautifulSoup(html, "html.parser")
+    for tag in soup(["script", "style", "nav", "footer", "header", "noscript", "svg", "iframe", "form"]):
+        tag.decompose()
+    text_md = md(str(soup), heading_style="ATX", strip=["a", "img"])
+    return re.sub(r"\n{3,}", "\n\n", text_md).strip()
+
+
 def fetch_page_markdown(url: str, mode: str) -> str:
     if mode == "httpx":
         with httpx.Client(headers=HEADERS, follow_redirects=True, timeout=25.0) as client:
@@ -23,3 +47,12 @@ def fetch_page_markdown(url: str, mode: str) -> str:
         finally:
             browser.close()
         return clean_html_to_markdown(html)
+
+
+def compute_rate_hash(markdown_text: str) -> str:
+    rate_lines = [
+        line.strip()
+        for line in markdown_text.splitlines()
+        if re.search(r"(\d+\.\d{1,2}|w\.e\.f|days|year|month|crore)", line, re.IGNORECASE)
+    ]
+    return hashlib.sha256("\n".join(rate_lines).encode("utf-8")).hexdigest()
