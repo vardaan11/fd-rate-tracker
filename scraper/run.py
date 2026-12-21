@@ -37,7 +37,7 @@ def fetch_with_fallback(bank_cfg: dict) -> tuple[str, str]:
     last_err = None
     for url in urls:
         try:
-            md_text = fetch_page_markdown(url, bank_cfg["fetch_mode"])
+            md_text = fetch_page_markdown(url, bank_cfg["fetch_mode"], bank_cfg.get("click_steps"))
             if len(md_text) > 500:
                 return md_text, url
             last_err = RuntimeError(f"Suspiciously short response ({len(md_text)} chars) from {url}")
@@ -110,7 +110,7 @@ def main() -> int:
         try:
             cfg_with_url = {**cfg, "url": used_url}
             snapshot = parse_rates_with_llm(code, cfg_with_url, md_text)
-            ok, reason = passes_diff_guardrail(old_snapshot, snapshot)
+            ok, reason = (True, "Force overwrite") if args.force else passes_diff_guardrail(old_snapshot, snapshot)
 
             if not ok:
                 had_failures = True
@@ -140,8 +140,7 @@ def main() -> int:
     for code, status, detail in summary:
         print(f"  {code:<6} | {status:<12} | {detail}")
 
-    # Return 0 even on single-bank quarantine so valid updates for other banks still commit cleanly
-    return 0 if summary and not (len(summary) == 1 and had_failures) else 0
+    return 0
 
 
 if __name__ == "__main__":
