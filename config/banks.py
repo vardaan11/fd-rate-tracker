@@ -1,0 +1,52 @@
+BANKS = {
+    "SBI": {
+        "name": "State Bank of India",
+        "url": "https://sbi.bank.in/web/interest-rates/interest-rates/deposit-rates",
+        "fallback_url": "https://sbi.co.in/web/interest-rates/interest-rates/deposit-rates",
+        "fetch_mode": "playwright",
+        "hints": (
+            "Extract ONLY Domestic Retail Term Deposits (below Rs 3 Crore). "
+            "Include special tenure schemes mentioned in footnotes or banners (e.g., 444 days, 777 days). "
+            "Ignore Bulk Deposits (>= 3 Cr), NRE/NRO, and FCNR."
+        ),
+    },
+    "HDFC": {
+        "name": "HDFC Bank",
+        "url": "https://www.hdfc.bank.in/fixed-deposit/fd-interest-rate",
+        "fetch_mode": "playwright",
+        "hints": (
+            "Extract ONLY Regular Domestic FD rates for deposits below Rs 3 Crore (callable). "
+            "Ignore Non-Withdrawable FDs and slabs >= 3 Crore."
+        ),
+    },
+    "ICICI": {
+        "name": "ICICI Bank",
+        "url": "https://www.icici.bank.in/personal-banking/deposits/fixed-deposit/fd-interest-rates",
+        "fetch_mode": "playwright",
+        "hints": (
+            "Extract ONLY the 'Less than 3Cr' columns for General Citizen and Senior Citizen. "
+            "Ignore '3Cr to less than 5Cr' and all bulk deposit columns."
+        ),
+    },
+    "UBI": {
+        "name": "Union Bank of India",
+        "url": "https://www.unionbankofindia.bank.in/en/details/rate-of-interest",
+        "fetch_mode": "httpx",
+        "hints": (
+            "Extract the 'Interest Rates - Domestic/NRO Term Deposit' table for Callable Deposits (< Rs. 3 Cr). "
+            "IMPORTANT: This table only shows general rates; check the text below the table for the "
+            "additional Senior Citizen (+0.50%) and Super Senior Citizen (+0.75%) spread and compute them explicitly. "
+            "Ignore Savings Bank rates and Non-Callable (>1 Cr) columns."
+        ),
+    },
+    "PNB": {
+        "name": "Punjab National Bank",
+        "url": "https://pnb.bank.in/Interest-Rates-Deposit.html",
+        "fetch_mode": "httpx",
+        "hints": (
+            "Extract ONLY the 'Domestic term deposits (Below Rs. 3 crore)' callable table. "
+            "Do NOT mix it with 'PNB Uttam (Non-Callable)', Savings Account, or Bulk Deposit tables. "
+            "Capture Public, Senior Citizen, and Super Senior Citizen rates."
+        ),
+    },
+}
