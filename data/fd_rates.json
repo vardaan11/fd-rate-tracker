@@ -1,5 +1,5 @@
 {
-  "last_checked_at": "2026-12-21T12:04:29.645026+00:00",
+  "last_checked_at": "2026-12-21T13:43:38.049810+00:00",
   "banks": {
     "SBI": {
       "bank_code": "SBI",
@@ -448,6 +448,220 @@
           "scheme_name": null,
           "effective_yield_general": 6.14,
           "effective_yield_senior": 6.77
+        }
+      ]
+    },
+    "UBI": {
+      "bank_code": "UBI",
+      "bank_name": "Union Bank of India",
+      "source_url": "https://www.unionbankofindia.bank.in/en/details/rate-of-interest",
+      "slab": "< Rs. 3 Cr",
+      "effective_date": "2026-12-21",
+      "scraped_at": "2026-03-31T00:00:00Z",
+      "rates": [
+        {
+          "raw_tenure": "7-14 Days",
+          "min_days": 7,
+          "max_days": 14,
+          "general_rate": 2.7,
+          "senior_rate": 3.2,
+          "super_senior_rate": 3.45,
+          "is_special_scheme": false,
+          "scheme_name": null,
+          "effective_yield_general": 2.7,
+          "effective_yield_senior": 3.2
+        },
+        {
+          "raw_tenure": "15 -30 Days",
+          "min_days": 15,
+          "max_days": 30,
+          "general_rate": 2.8,
+          "senior_rate": 3.3,
+          "super_senior_rate": 3.55,
+          "is_special_scheme": false,
+          "scheme_name": null,
+          "effective_yield_general": 2.8,
+          "effective_yield_senior": 3.3
+        },
+        {
+          "raw_tenure": "31-45 Days",
+          "min_days": 31,
+          "max_days": 45,
+          "general_rate": 3.1,
+          "senior_rate": 3.6,
+          "super_senior_rate": 3.85,
+          "is_special_scheme": false,
+          "scheme_name": null,
+          "effective_yield_general": 3.1,
+          "effective_yield_senior": 3.6
+        },
+        {
+          "raw_tenure": "46 -90 Days",
+          "min_days": 46,
+          "max_days": 90,
+          "general_rate": 4.25,
+          "senior_rate": 4.75,
+          "super_senior_rate": 5.0,
+          "is_special_scheme": false,
+          "scheme_name": null,
+          "effective_yield_general": 4.25,
+          "effective_yield_senior": 4.75
+        },
+        {
+          "raw_tenure": "91-120 Days",
+          "min_days": 91,
+          "max_days": 120,
+          "general_rate": 4.5,
+          "senior_rate": 5.0,
+          "super_senior_rate": 5.25,
+          "is_special_scheme": false,
+          "scheme_name": null,
+          "effective_yield_general": 4.5,
+          "effective_yield_senior": 5.0
+        },
+        {
+          "raw_tenure": "121-180 Days",
+          "min_days": 121,
+          "max_days": 180,
+          "general_rate": 5.15,
+          "senior_rate": 5.65,
+          "super_senior_rate": 5.9,
+          "is_special_scheme": false,
+          "scheme_name": null,
+          "effective_yield_general": 5.15,
+          "effective_yield_senior": 5.65
+        },
+        {
+          "raw_tenure": "181 -270 Days",
+          "min_days": 181,
+          "max_days": 270,
+          "general_rate": 5.7,
+          "senior_rate": 6.2,
+          "super_senior_rate": 6.45,
+          "is_special_scheme": false,
+          "scheme_name": null,
+          "effective_yield_general": 5.82,
+          "effective_yield_senior": 6.35
+        },
+        {
+          "raw_tenure": "271-364 Days",
+          "min_days": 271,
+          "max_days": 364,
+          "general_rate": 6.0,
+          "senior_rate": 6.5,
+          "super_senior_rate": 6.75,
+          "is_special_scheme": false,
+          "scheme_name": null,
+          "effective_yield_general": 6.14,
+          "effective_yield_senior": 6.66
+        },
+        {
+          "raw_tenure": "1 Yr to 399 days",
+          "min_days": 365,
+          "max_days": 399,
+          "general_rate": 6.5,
+          "senior_rate": 7.0,
+          "super_senior_rate": 7.25,
+          "is_special_scheme": false,
+          "scheme_name": null,
+          "effective_yield_general": 6.66,
+          "effective_yield_senior": 7.19
+        },
+        {
+          "raw_tenure": "400 Days",
+          "min_days": 400,
+          "max_days": 400,
+          "general_rate": 6.75,
+          "senior_rate": 7.25,
+          "super_senior_rate": 7.5,
+          "is_special_scheme": true,
+          "scheme_name": null,
+          "effective_yield_general": 6.92,
+          "effective_yield_senior": 7.45
+        },
+        {
+          "raw_tenure": "444 days",
+          "min_days": 444,
+          "max_days": 444,
+          "general_rate": 6.8,
+          "senior_rate": 7.3,
+          "super_senior_rate": 7.55,
+          "is_special_scheme": true,
+          "scheme_name": null,
+          "effective_yield_general": 6.98,
+          "effective_yield_senior": 7.5
+        },
+        {
+          "raw_tenure": "445 Days to 554 Days",
+          "min_days": 445,
+          "max_days": 554,
+          "general_rate": 6.5,
+          "senior_rate": 7.0,
+          "super_senior_rate": 7.25,
+          "is_special_scheme": false,
+          "scheme_name": null,
+          "effective_yield_general": 6.66,
+          "effective_yield_senior": 7.19
+        },
+        {
+          "raw_tenure": "555 Days",
+          "min_days": 555,
+          "max_days": 555,
+          "general_rate": 6.95,
+          "senior_rate": 7.45,
+          "super_senior_rate": 7.7,
+          "is_special_scheme": true,
+          "scheme_name": null,
+          "effective_yield_general": 7.13,
+          "effective_yield_senior": 7.66
+        },
+        {
+          "raw_tenure": "556 Days to 996 days",
+          "min_days": 556,
+          "max_days": 996,
+          "general_rate": 6.4,
+          "senior_rate": 6.9,
+          "super_senior_rate": 7.15,
+          "is_special_scheme": false,
+          "scheme_name": null,
+          "effective_yield_general": 6.56,
+          "effective_yield_senior": 7.08
+        },
+        {
+          "raw_tenure": "997 days",
+          "min_days": 997,
+          "max_days": 997,
+          "general_rate": 6.3,
+          "senior_rate": 6.8,
+          "super_senior_rate": 7.05,
+          "is_special_scheme": true,
+          "scheme_name": null,
+          "effective_yield_general": 6.45,
+          "effective_yield_senior": 6.98
+        },
+        {
+          "raw_tenure": "998 days to 3 Yrs",
+          "min_days": 998,
+          "max_days": 1095,
+          "general_rate": 6.3,
+          "senior_rate": 6.8,
+          "super_senior_rate": 7.05,
+          "is_special_scheme": false,
+          "scheme_name": null,
+          "effective_yield_general": 6.45,
+          "effective_yield_senior": 6.98
+        },
+        {
+          "raw_tenure": "> 3 Yrs to 10 Yrs",
+          "min_days": 1096,
+          "max_days": 3650,
+          "general_rate": 6.3,
+          "senior_rate": 6.8,
+          "super_senior_rate": 7.05,
+          "is_special_scheme": false,
+          "scheme_name": null,
+          "effective_yield_general": 6.45,
+          "effective_yield_senior": 6.98
         }
       ]
     }
