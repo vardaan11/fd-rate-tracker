@@ -1,6 +1,6 @@
-from datetime import date, datetime
+from datetime import datetime
 from typing import Optional
-from pydantic import BaseModel, Field, model_validator
+from pydantic import BaseModel, Field, computed_field, model_validator
 
 class TenureRate(BaseModel):
     raw_tenure: str = Field(..., description="Exact tenure label as shown on bank website")
@@ -21,13 +21,22 @@ class TenureRate(BaseModel):
         if self.super_senior_rate is not None and self.super_senior_rate < self.senior_rate:
             raise ValueError("super_senior_rate cannot be lower than senior_rate")
         return self
-
+    
+    # Inside TenureRate:
+    @computed_field
     @property
     def effective_yield_general(self) -> float:
-        """Quarterly compounded annualized yield for tenures >= 180 days."""
         r = self.general_rate / 100.0
         if self.min_days < 180:
             return round(self.general_rate, 2)
+        return round((((1 + r / 4) ** 4) - 1) * 100, 2)
+
+    @computed_field
+    @property
+    def effective_yield_senior(self) -> float:
+        r = self.senior_rate / 100.0
+        if self.min_days < 180:
+            return round(self.senior_rate, 2)
         return round((((1 + r / 4) ** 4) - 1) * 100, 2)
 
 class BankRateSnapshot(BaseModel):
