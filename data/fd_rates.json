@@ -1,5 +1,5 @@
 {
-  "last_checked_at": "2026-12-21T14:27:12.687440+00:00",
+  "last_checked_at": "2026-12-21T14:37:33.799401+00:00",
   "banks": {
     "SBI": {
       "bank_code": "SBI",
@@ -214,12 +214,12 @@
       ]
     },
     "PNB": {
-      "bank_code": "PNB",
+      "bank_code": "pnb",
       "bank_name": "Punjab National Bank",
       "source_url": "https://pnb.bank.in/Interest-Rates-Deposit.html",
       "slab": "Below Rs. 3 crore",
       "effective_date": "2026-12-18",
-      "scraped_at": "2024-06-01T00:00:00Z",
+      "scraped_at": "2026-03-30T00:00:00Z",
       "rates": [
         {
           "raw_tenure": "7 to 14 Days",
@@ -669,9 +669,9 @@
       "bank_code": "HDFC",
       "bank_name": "HDFC Bank",
       "source_url": "https://www.hdfc.bank.in/fixed-deposit/fd-interest-rate",
-      "slab": "< 3 Crore",
+      "slab": "Below 3 Crore",
       "effective_date": "2026-12-16",
-      "scraped_at": "2026-12-19T00:00:00Z",
+      "scraped_at": "2026-12-16",
       "rates": [
         {
           "raw_tenure": "7 - 14 days",
@@ -784,7 +784,7 @@
         {
           "raw_tenure": "15 months to < 18 months",
           "min_days": 456,
-          "max_days": 547,
+          "max_days": 546,
           "general_rate": 6.65,
           "senior_rate": 7.15,
           "super_senior_rate": null,
@@ -795,7 +795,7 @@
         },
         {
           "raw_tenure": "18 months to < 21 months",
-          "min_days": 548,
+          "min_days": 547,
           "max_days": 638,
           "general_rate": 6.75,
           "senior_rate": 7.25,
