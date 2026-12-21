@@ -16,7 +16,8 @@ HEADERS = {
 
 def clean_html_to_markdown(html: str) -> str:
     soup = BeautifulSoup(html, "html.parser")
-    for tag in soup(["script", "style", "nav", "footer", "header", "noscript", "svg", "iframe", "form"]):
+    # Do NOT strip <form> — Indian bank portals (PNB, SBI Liferay, etc.) wrap rate tables inside <form>
+    for tag in soup(["script", "style", "nav", "footer", "header", "noscript", "svg", "iframe"]):
         tag.decompose()
     text_md = md(str(soup), heading_style="ATX", strip=["a", "img"])
     return re.sub(r"\n{3,}", "\n\n", text_md).strip()
