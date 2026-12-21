@@ -6,13 +6,23 @@ from scraper.models import BankRateSnapshot
 
 FALLBACK_MODELS = [
     "gemini-3.8-flash",
-    "gemini-2.5-flash",
-    "gemini-2.5-flash-lite",
+    "gemini-3.6-flash",
+    "gemini-3.5-flash-lite",
 ]
 
 
 def parse_rates_with_llm(bank_code: str, bank_cfg: dict, markdown_text: str) -> BankRateSnapshot:
-    client = genai.Client(api_key=os.environ["GEMINI_API_KEY"])
+    client = genai.Client(
+        api_key=os.environ["GEMINI_API_KEY"],
+        http_options=types.HttpOptions(
+            timeout=45_000,  # 45s hard cap per request (milliseconds)
+            retry_options=types.HttpRetryOptions(
+                attempts=2,
+                initial_delay=2.0,
+                max_delay=10.0,
+            ),
+        ),
+    )
     primary = os.environ.get("GEMINI_MODEL", FALLBACK_MODELS[0])
     models_to_try = [primary] + [m for m in FALLBACK_MODELS if m != primary]
 
@@ -41,33 +51,37 @@ def parse_rates_with_llm(bank_code: str, bank_cfg: dict, markdown_text: str) -> 
 
     last_err = None
     response = None
+    used_model = None
 
     for model_name in models_to_try:
-        for attempt in range(2):
-            try:
-                response = client.models.generate_content(
-                    model=model_name,
-                    contents=prompt,
-                    config=types.GenerateContentConfig(
-                        response_mime_type="application/json",
-                        response_schema=BankRateSnapshot,
-                    ),
-                )
-                break
-            except errors.APIError as exc:
-                last_err = exc
-                if exc.code in (429, 500, 503):
-                    wait = 6 * (attempt + 1)
-                    print(f"[{bank_code}] {model_name} returned {exc.code}; retrying in {wait}s...")
-                    time.sleep(wait)
-                    continue
-                raise
-        if response is not None:
+        try:
+            print(f"[{bank_code}] Parsing with {model_name} ({len(markdown_text):,} chars)...", flush=True)
+            response = client.models.generate_content(
+                model=model_name,
+                contents=prompt,
+                config=types.GenerateContentConfig(
+                    response_mime_type="application/json",
+                    response_schema=BankRateSnapshot,
+                ),
+            )
+            used_model = model_name
             break
+        except errors.APIError as exc:
+            last_err = exc
+            if exc.code in (404, 429, 500, 503, 504):
+                print(f"[{bank_code}] {model_name} failed ({exc.code}); switching model...", flush=True)
+                time.sleep(2)
+                continue
+            raise
+        except Exception as exc:
+            last_err = exc
+            print(f"[{bank_code}] {model_name} timed out / errored ({exc}); switching model...", flush=True)
+            time.sleep(2)
 
     if response is None:
         raise last_err
 
+    print(f"[{bank_code}] Received response from {used_model}", flush=True)
     snapshot = BankRateSnapshot.model_validate_json(response.text)
 
     if len(snapshot.rates) < 6:
