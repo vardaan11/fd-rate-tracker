@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FD Rate Dashboard</title>
+  <style>
+    :root {
+      --bg: #0f172a; --card: #1e293b; --border: #334155;
+      --text: #f8fafc; --muted: #94a3b8; --accent: #38bdf8;
+      --good: #22c55e; --badge: #f59e0b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; font-family: system-ui, -apple-system, sans-serif;
+      background: var(--bg); color: var(--text); padding: 1.5rem;
+    }
+    .container { max-width: 1120px; margin: 0 auto; }
+    header { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1.25rem; }
+    h1 { margin: 0; font-size: 1.5rem; }
+    .meta { color: var(--muted); font-size: 0.875rem; }
+    .controls {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1rem; background: var(--card); border: 1px solid var(--border);
+      border-radius: 12px; padding: 1rem; margin-bottom: 1.25rem;
+    }
+    label { display: block; font-size: 0.75rem; color: var(--muted); margin-bottom: 0.35rem; text-transform: uppercase; letter-spacing: 0.04em; }
+    select, input {
+      width: 100%; padding: 0.55rem 0.7rem; border-radius: 8px;
+      border: 1px solid var(--border); background: var(--bg); color: var(--text); font-size: 0.95rem;
+    }
+    .presets { display: flex; gap: 0.4rem; flex-wrap: wrap; margin-top: 0.45rem; }
+    .chip {
+      border: 1px solid var(--border); background: transparent; color: var(--muted);
+      padding: 0.25rem 0.55rem; border-radius: 999px; font-size: 0.78rem; cursor: pointer;
+    }
+    .chip.active, .chip:hover { border-color: var(--accent); color: var(--accent); }
+    .cards {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+      gap: 0.9rem; margin-bottom: 1.25rem;
+    }
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 12px; padding: 0.95rem;
+    }
+    .card.top { border-color: var(--good); }
+    .card-bank { font-weight: 700; display: flex; justify-content: space-between; align-items: center; }
+    .rate-big { font-size: 1.6rem; font-weight: 700; margin: 0.35rem 0 0.15rem; color: var(--accent); }
+    .card.top .rate-big { color: var(--good); }
+    .sub { font-size: 0.8rem; color: var(--muted); line-height: 1.4; }
+    .table-wrap {
+      overflow-x: auto; background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    th, td { padding: 0.75rem 0.9rem; text-align: left; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-size: 0.78rem; text-transform: uppercase; cursor: pointer; user-select: none; }
+    tr:last-child td { border-bottom: none; }
+    .badge {
+      display: inline-block; font-size: 0.7rem; padding: 0.15rem 0.45rem;
+      border-radius: 6px; background: rgba(245, 158, 11, 0.15); color: var(--badge); margin-left: 0.4rem;
+    }
+    .best-row { background: rgba(34, 197, 94, 0.08); }
+    a { color: var(--accent); text-decoration: none; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>FD Rate Dashboard (Below ₹3 Cr Callable)</h1>
+      <div class="meta" id="lastChecked">Loading rates...</div>
+    </header>
+
+    <section class="controls">
+      <div>
+        <label for="tier">Customer Tier</label>
+        <select id="tier">
+          <option value="general">General Citizen</option>
+          <option value="senior">Senior Citizen (60+)</option>
+          <option value="super_senior">Super Senior (80+)</option>
+        </select>
+      </div>
+
+      <div>
+        <label for="bankFilter">Bank</label>
+        <select id="bankFilter">
+          <option value="ALL">All Banks</option>
+        </select>
+      </div>
+
+      <div>
+        <label for="targetDays">Find Best Rate for Tenure (Days)</label>
+        <input id="targetDays" type="number" min="7" max="3650" placeholder="e.g. 365 or 444 (blank = all)" />
+        <div class="presets">
+          <button class="chip" data-days="">All</button>
+          <button class="chip" data-days="180">180d</button>
+          <button class="chip" data-days="365">1 Yr</button>
+          <button class="chip" data-days="444">444d</button>
+          <button class="chip" data-days="730">2 Yr</button>
+          <button class="chip" data-days="1825">5 Yr</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="cards" id="bestCards"></section>
+
+    <section class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Bank</th>
+            <th>Tenure</th>
+            <th>Days Range</th>
+            <th>Nominal Rate</th>
+            <th>Effective Yield</th>
+            <th>w.e.f.</th>
+          </tr>
+        </thead>
+        <tbody id="rateRows"></tbody>
+      </table>
+    </section>
+  </div>
+
+  <script>
+    let rawData = null;
+
+    function getRate(row, tier) {
+      if (tier === "super_senior") return row.super_senior_rate ?? row.senior_rate;
+      if (tier === "senior") return row.senior_rate;
+      return row.general_rate;
+    }
+
+    function computeYield(rate, minDays) {
+      if (minDays < 180) return rate.toFixed(2);
+      const r = rate / 100;
+      return ((((1 + r / 4) ** 4) - 1) * 100).toFixed(2);
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
+    }
+
+    function render() {
+      if (!rawData) return;
+      const tier = document.getElementById("tier").value;
+      const bankFilter = document.getElementById("bankFilter").value;
+      const targetDaysVal = document.getElementById("targetDays").value.trim();
+      const targetDays = targetDaysVal ? parseInt(targetDaysVal, 10) : null;
+
+      const allRows = [];
+      Object.values(rawData.banks || {}).forEach(bank => {
+        if (bankFilter !== "ALL" && bank.bank_code !== bankFilter) return;
+        (bank.rates || []).forEach(r => {
+          if (targetDays !== null && !(targetDays >= r.min_days && targetDays <= r.max_days)) return;
+          const nominal = getRate(r, tier);
+          allRows.push({
+            bank_code: bank.bank_code,
+            source_url: bank.source_url,
+            effective_date: bank.effective_date || "—",
+            raw_tenure: r.raw_tenure,
+            min_days: r.min_days,
+            max_days: r.max_days,
+            nominal,
+            eff_yield: parseFloat(computeYield(nominal, r.min_days)),
+            is_special: r.is_special_scheme,
+            scheme_name: r.scheme_name,
+          });
+        });
+      });
+
+      allRows.sort((a, b) => b.nominal - a.nominal || a.min_days - b.min_days);
+      const maxRate = allRows.length ? allRows[0].nominal : 0;
+
+      // Top card per bank (highest rate matching filter)
+      const bestByBank = new Map();
+      allRows.forEach(row => {
+        if (!bestByBank.has(row.bank_code)) bestByBank.set(row.bank_code, row);
+      });
+
+      const cardsEl = document.getElementById("bestCards");
+      cardsEl.innerHTML = [...bestByBank.values()].map(r => `
+        <div class="card ${r.nominal === maxRate ? "top" : ""}">
+          <div class="card-bank">
+            <span>${escapeHtml(r.bank_code)}</span>
+            <a href="${escapeHtml(r.source_url)}" target="_blank" rel="noopener">Source ↗</a>
+          </div>
+          <div class="rate-big">${r.nominal.toFixed(2)}%</div>
+          <div class="sub">
+            Yield: <strong>${r.eff_yield.toFixed(2)}%</strong><br/>
+            ${escapeHtml(r.raw_tenure)}<br/>
+            w.e.f. ${escapeHtml(r.effective_date)}
+          </div>
+        </div>
+      `).join("") || `<div class="meta">No tenures match that filter.</div>`;
+
+      const tbody = document.getElementById("rateRows");
+      tbody.innerHTML = allRows.map(r => `
+        <tr class="${r.nominal === maxRate ? "best-row" : ""}">
+          <td><strong>${escapeHtml(r.bank_code)}</strong></td>
+          <td>
+            ${escapeHtml(r.raw_tenure)}
+            ${r.is_special ? `<span class="badge">${escapeHtml(r.scheme_name || "Special")}</span>` : ""}
+          </td>
+          <td>${r.min_days}–${r.max_days}d</td>
+          <td><strong>${r.nominal.toFixed(2)}%</strong></td>
+          <td>${r.eff_yield.toFixed(2)}%</td>
+          <td>${escapeHtml(r.effective_date)}</td>
+        </tr>
+      `).join("");
+    }
+
+    async function init() {
+      const res = await fetch("./data/fd_rates.json?t=" + Date.now());
+      rawData = await res.json();
+      const dt = rawData.last_checked_at ? new Date(rawData.last_checked_at).toLocaleString("en-IN") : "Never";
+      document.getElementById("lastChecked").textContent = `Last checked: ${dt}`;
+
+      const select = document.getElementById("bankFilter");
+      Object.keys(rawData.banks || {}).sort().forEach(code => {
+        const opt = document.createElement("option");
+        opt.value = code; opt.textContent = code;
+        select.appendChild(opt);
+      });
+
+      document.getElementById("tier").addEventListener("change", render);
+      document.getElementById("bankFilter").addEventListener("change", render);
+      document.getElementById("targetDays").addEventListener("input", render);
+      document.querySelectorAll(".chip").forEach(btn => {
+        btn.addEventListener("click", () => {
+          document.getElementById("targetDays").value = btn.dataset.days;
+          render();
+        });
+      });
+
+      render();
+    }
+
+    init().catch(err => {
+      document.getElementById("lastChecked").textContent = "Failed to load data/fd_rates.json — run the scraper first.";
+      console.error(err);
+    });
+  </script>
+</body>
+</html>
