@@ -3,7 +3,13 @@ name: Daily FD Rate Scraper
 on:
   schedule:
     - cron: "53 1 * * *"  # 07:23 AM IST daily
-  workflow_dispatch:      # One-click manual run
+  workflow_dispatch:
+    inputs:
+      force:
+        description: "Force re-parse all banks (ignore hash cache)"
+        required: false
+        default: false
+        type: boolean
 
 permissions:
   contents: write
@@ -28,9 +34,12 @@ jobs:
       - name: Run FD Rate Pipeline
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
-          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
-        run: python -m scraper.run
+        run: |
+          if [ "${{ github.event.inputs.force }}" = "true" ]; then
+            python -m scraper.run --force
+          else
+            python -m scraper.run
+          fi
 
       - name: Commit updated rates
         run: |
