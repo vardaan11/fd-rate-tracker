@@ -2,7 +2,7 @@ BANKS = {
     "SBI": {
         "name": "State Bank of India",
         "url": "https://sbi.bank.in/web/interest-rates/deposit-rates/retail-domestic-term-deposits",
-        "fallback_url": "https://sbi.co.in/web/interest-rates/deposit-rates/retail-domestic-term-deposits",
+        "fallback_url": "https://sbi.bank.in/web/interest-rates/deposit-rates/retail-domestic-term-deposits",
         "fetch_mode": "playwright",
         "hints": (
             "Extract ONLY Domestic Retail Term Deposits (below Rs 3 Crore) callable rates. "
