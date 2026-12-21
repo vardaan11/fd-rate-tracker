@@ -5,7 +5,7 @@ from scraper.models import BankRateSnapshot
 
 def parse_rates_with_llm(bank_code: str, bank_cfg: dict, markdown_text: str) -> BankRateSnapshot:
     client = genai.Client(api_key=os.environ["GEMINI_API_KEY"])
-    model_name = os.environ.get("GEMINI_MODEL", "gemini-2.5-flash")
+    model_name = os.environ.get("GEMINI_MODEL", "gemini-3.8-flash")
 
     prompt = f"""
     Extract the retail Domestic Fixed Deposit (FD) interest rate table for {bank_cfg['name']} ({bank_code}).
@@ -18,6 +18,7 @@ def parse_rates_with_llm(bank_code: str, bank_cfg: dict, markdown_text: str) -> 
     - Convert tenures to exact integer days (1 year = 365 days; "less than 1 year" = 364 days; "1 year 1 day" = 366 days).
     - Keep numeric percentages as floats (e.g., 6.75, not "6.75%").
     - Extract the 'effective_date' (w.e.f.) as YYYY-MM-DD if present.
+    - Set is_special_scheme=true for exact-day special tenures (e.g., 400 days, 444 days, 555 days, 680 days, 777 days).)
 
     Page Markdown:
     {markdown_text[:60000]}
@@ -27,7 +28,6 @@ def parse_rates_with_llm(bank_code: str, bank_cfg: dict, markdown_text: str) -> 
         model=model_name,
         contents=prompt,
         config=types.GenerateContentConfig(
-            temperature=0.0,
             response_mime_type="application/json",
             response_schema=BankRateSnapshot,
         ),
