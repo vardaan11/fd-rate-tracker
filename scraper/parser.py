@@ -4,27 +4,47 @@ from google import genai
 from google.genai import errors, types
 from scraper.models import BankRateSnapshot
 
+# Put the most consistently available free-tier model first
 FALLBACK_MODELS = [
+    "gemini-3.5-flash-lite",
     "gemini-3.8-flash",
     "gemini-3.6-flash",
-    "gemini-3.5-flash-lite",
 ]
+
+# Remember models that 503'd earlier in this run so we don't waste 45s/bank retrying them
+DEGRADED_MODELS: set[str] = set()
+
+
+def trim_markdown(bank_cfg: dict, markdown_text: str) -> str:
+    stop_marker = bank_cfg.get("stop_before")
+    if stop_marker:
+        idx = markdown_text.find(stop_marker)
+        if idx > 500:
+            markdown_text = markdown_text[:idx]
+    return markdown_text[:60000]
 
 
 def parse_rates_with_llm(bank_code: str, bank_cfg: dict, markdown_text: str) -> BankRateSnapshot:
     client = genai.Client(
         api_key=os.environ["GEMINI_API_KEY"],
         http_options=types.HttpOptions(
-            timeout=45_000,  # 45s hard cap per request (milliseconds)
+            timeout=35_000,
             retry_options=types.HttpRetryOptions(
                 attempts=2,
                 initial_delay=2.0,
-                max_delay=10.0,
+                max_delay=8.0,
             ),
         ),
     )
+
     primary = os.environ.get("GEMINI_MODEL", FALLBACK_MODELS[0])
-    models_to_try = [primary] + [m for m in FALLBACK_MODELS if m != primary]
+    ordered = [primary] + [m for m in FALLBACK_MODELS if m != primary]
+    # Try healthy models first; only retry degraded models if all healthy ones fail
+    models_to_try = [m for m in ordered if m not in DEGRADED_MODELS] + [
+        m for m in ordered if m in DEGRADED_MODELS
+    ]
+
+    trimmed_md = trim_markdown(bank_cfg, markdown_text)
 
     prompt = f"""
     Extract the retail Domestic Fixed Deposit (FD) interest rate table for {bank_cfg['name']} ({bank_code}).
@@ -46,7 +66,7 @@ def parse_rates_with_llm(bank_code: str, bank_cfg: dict, markdown_text: str) -> 
     - Set is_special_scheme=true for exact-day special tenures (e.g., 400 days, 444 days, 555 days, 680 days, 777 days).
 
     Page Markdown:
-    {markdown_text[:60000]}
+    {trimmed_md}
     """
 
     last_err = None
@@ -55,7 +75,7 @@ def parse_rates_with_llm(bank_code: str, bank_cfg: dict, markdown_text: str) -> 
 
     for model_name in models_to_try:
         try:
-            print(f"[{bank_code}] Parsing with {model_name} ({len(markdown_text):,} chars)...", flush=True)
+            print(f"[{bank_code}] Parsing with {model_name} ({len(trimmed_md):,} chars)...", flush=True)
             response = client.models.generate_content(
                 model=model_name,
                 contents=prompt,
@@ -65,16 +85,19 @@ def parse_rates_with_llm(bank_code: str, bank_cfg: dict, markdown_text: str) -> 
                 ),
             )
             used_model = model_name
+            DEGRADED_MODELS.discard(model_name)
             break
         except errors.APIError as exc:
             last_err = exc
             if exc.code in (404, 429, 500, 503, 504):
+                DEGRADED_MODELS.add(model_name)
                 print(f"[{bank_code}] {model_name} failed ({exc.code}); switching model...", flush=True)
                 time.sleep(2)
                 continue
             raise
         except Exception as exc:
             last_err = exc
+            DEGRADED_MODELS.add(model_name)
             print(f"[{bank_code}] {model_name} timed out / errored ({exc}); switching model...", flush=True)
             time.sleep(2)
 
