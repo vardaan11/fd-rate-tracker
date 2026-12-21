@@ -1,5 +1,5 @@
 {
-  "last_checked_at": "2026-12-21T14:37:33.799401+00:00",
+  "last_checked_at": "2026-12-21T14:50:05.092013+00:00",
   "banks": {
     "SBI": {
       "bank_code": "SBI",
@@ -135,33 +135,69 @@
       "bank_code": "ICICI",
       "bank_name": "ICICI Bank",
       "source_url": "https://www.icici.bank.in/personal-banking/deposits/fixed-deposit/fd-interest-rates",
-      "slab": "Less than 3Cr",
+      "slab": "Less than ₹3 Cr.",
       "effective_date": "2026-12-21",
       "scraped_at": "2026-12-21T00:00:00Z",
       "rates": [
         {
-          "raw_tenure": "3 Years 1 Day to 5 Years",
-          "min_days": 1096,
-          "max_days": 1825,
-          "general_rate": 6.75,
-          "senior_rate": 7.25,
+          "raw_tenure": "7 to 45 Days",
+          "min_days": 7,
+          "max_days": 45,
+          "general_rate": 3.0,
+          "senior_rate": 3.5,
           "super_senior_rate": null,
           "is_special_scheme": false,
           "scheme_name": null,
-          "effective_yield_general": 6.92,
-          "effective_yield_senior": 7.45
+          "effective_yield_general": 3.0,
+          "effective_yield_senior": 3.5
         },
         {
-          "raw_tenure": "5 Years 1 Day to 10 Years",
-          "min_days": 1826,
-          "max_days": 3650,
-          "general_rate": 6.75,
-          "senior_rate": 7.25,
+          "raw_tenure": "46 to 90 Days",
+          "min_days": 46,
+          "max_days": 90,
+          "general_rate": 4.25,
+          "senior_rate": 4.75,
           "super_senior_rate": null,
           "is_special_scheme": false,
           "scheme_name": null,
-          "effective_yield_general": 6.92,
-          "effective_yield_senior": 7.45
+          "effective_yield_general": 4.25,
+          "effective_yield_senior": 4.75
+        },
+        {
+          "raw_tenure": "91 to 184 Days",
+          "min_days": 91,
+          "max_days": 184,
+          "general_rate": 4.75,
+          "senior_rate": 5.25,
+          "super_senior_rate": null,
+          "is_special_scheme": false,
+          "scheme_name": null,
+          "effective_yield_general": 4.75,
+          "effective_yield_senior": 5.25
+        },
+        {
+          "raw_tenure": "185 Days to < 1 Year",
+          "min_days": 185,
+          "max_days": 364,
+          "general_rate": 5.75,
+          "senior_rate": 6.25,
+          "super_senior_rate": null,
+          "is_special_scheme": false,
+          "scheme_name": null,
+          "effective_yield_general": 5.88,
+          "effective_yield_senior": 6.4
+        },
+        {
+          "raw_tenure": "1 Year to < 18 Months",
+          "min_days": 365,
+          "max_days": 547,
+          "general_rate": 6.6,
+          "senior_rate": 7.1,
+          "super_senior_rate": null,
+          "is_special_scheme": false,
+          "scheme_name": null,
+          "effective_yield_general": 6.77,
+          "effective_yield_senior": 7.29
         },
         {
           "raw_tenure": "18 Months to 2 Years",
@@ -177,7 +213,7 @@
         },
         {
           "raw_tenure": "2 Years 1 Day to 3 Years",
-          "min_days": 731,
+          "min_days": 732,
           "max_days": 1095,
           "general_rate": 6.9,
           "senior_rate": 7.5,
@@ -188,28 +224,40 @@
           "effective_yield_senior": 7.71
         },
         {
-          "raw_tenure": "1 Year to 18 Months",
-          "min_days": 365,
-          "max_days": 547,
-          "general_rate": 5.0,
-          "senior_rate": 5.5,
+          "raw_tenure": "3 Years 1 Day to 5 Years",
+          "min_days": 1097,
+          "max_days": 1825,
+          "general_rate": 6.75,
+          "senior_rate": 7.25,
           "super_senior_rate": null,
           "is_special_scheme": false,
           "scheme_name": null,
-          "effective_yield_general": 5.09,
-          "effective_yield_senior": 5.61
+          "effective_yield_general": 6.92,
+          "effective_yield_senior": 7.45
         },
         {
-          "raw_tenure": "7 Days to 1 Year",
-          "min_days": 7,
-          "max_days": 364,
-          "general_rate": 3.0,
-          "senior_rate": 3.5,
+          "raw_tenure": "5 Years 1 Day to 10 Years",
+          "min_days": 1827,
+          "max_days": 3650,
+          "general_rate": 6.75,
+          "senior_rate": 7.25,
           "super_senior_rate": null,
           "is_special_scheme": false,
           "scheme_name": null,
-          "effective_yield_general": 3.0,
-          "effective_yield_senior": 3.5
+          "effective_yield_general": 6.92,
+          "effective_yield_senior": 7.45
+        },
+        {
+          "raw_tenure": "5Y (Tax Saver FD)",
+          "min_days": 1825,
+          "max_days": 1825,
+          "general_rate": 6.75,
+          "senior_rate": 7.25,
+          "super_senior_rate": null,
+          "is_special_scheme": false,
+          "scheme_name": "Tax Saver FD",
+          "effective_yield_general": 6.92,
+          "effective_yield_senior": 7.45
         }
       ]
     },
