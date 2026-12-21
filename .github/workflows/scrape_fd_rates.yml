@@ -34,11 +34,12 @@ jobs:
       - name: Run FD Rate Pipeline
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          PYTHONUNBUFFERED: "1"
         run: |
           if [ "${{ github.event.inputs.force }}" = "true" ]; then
-            python -m scraper.run --force
+            python -u -m scraper.run --force
           else
-            python -m scraper.run
+            python -u -m scraper.run
           fi
 
       - name: Commit updated rates
