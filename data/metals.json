@@ -1,14 +1,14 @@
 {
-  "asOf": "2026-12-22T16:52:52.104816+00:00",
-  "rateDate": "21/12/2026",
-  "source": "IBJA Official Benchmark (excl. GST)",
+  "asOf": "2026-12-22T16:59:19.853004+00:00",
+  "rateDate": "22/12/2026",
+  "source": "IBJA Official PM Benchmark (excl. GST)",
   "goldPerGram": {
-    "24K": 12508.5,
-    "22K": 11457.8,
-    "18K": 9381.4
+    "24K": 12364.1,
+    "22K": 11325.5,
+    "18K": 9273.1
   },
   "silverPerGram": {
-    "999": 148.59,
-    "925": 137.45
+    "999": 143.68,
+    "925": 132.9
   }
 }
