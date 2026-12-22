@@ -41,6 +41,11 @@ jobs:
           else
             python -u -m scraper.run
           fi
+          
+      - name: Fetch Gold & Silver Rates
+        env:
+          PYTHONUNBUFFERED: "1"
+        run: python -u -m scraper.metals
 
       - name: Commit updated rates
         run: |
