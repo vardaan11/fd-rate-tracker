@@ -1,5 +1,5 @@
 {
-  "last_checked_at": "2026-12-22T14:45:07.385567+00:00",
+  "last_checked_at": "2026-12-22T16:50:40.377177+00:00",
   "banks": {
     "SBI": {
       "bank_code": "SBI",
@@ -113,7 +113,7 @@
           "senior_rate": 7.05,
           "super_senior_rate": 7.15,
           "is_special_scheme": false,
-          "scheme_name": null,
+          "scheme_name": "SBI We-care",
           "effective_yield_general": 6.19,
           "effective_yield_senior": 7.24
         },
