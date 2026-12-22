@@ -1,5 +1,5 @@
 {
-  "last_checked_at": "2026-12-22T08:03:35.514097+00:00",
+  "last_checked_at": "2026-12-22T14:45:07.385567+00:00",
   "banks": {
     "SBI": {
       "bank_code": "SBI",
@@ -149,7 +149,7 @@
       "source_url": "https://www.icici.bank.in/personal-banking/deposits/fixed-deposit/fd-interest-rates",
       "slab": "Less than ₹3 Cr.",
       "effective_date": "2026-12-22",
-      "scraped_at": "2026-03-31T00:00:00Z",
+      "scraped_at": "2023-10-27T00:00:00Z",
       "rates": [
         {
           "raw_tenure": "7 to 45 Days",
@@ -225,7 +225,7 @@
         },
         {
           "raw_tenure": "2 Years 1 Day to 3 Years",
-          "min_days": 732,
+          "min_days": 731,
           "max_days": 1095,
           "general_rate": 6.9,
           "senior_rate": 7.5,
@@ -237,7 +237,7 @@
         },
         {
           "raw_tenure": "3 Years 1 Day to 5 Years",
-          "min_days": 1097,
+          "min_days": 1096,
           "max_days": 1825,
           "general_rate": 6.75,
           "senior_rate": 7.25,
@@ -249,7 +249,7 @@
         },
         {
           "raw_tenure": "5 Years 1 Day to 10 Years",
-          "min_days": 1827,
+          "min_days": 1826,
           "max_days": 3650,
           "general_rate": 6.75,
           "senior_rate": 7.25,
@@ -274,7 +274,7 @@
       ]
     },
     "PNB": {
-      "bank_code": "pnb",
+      "bank_code": "PNB",
       "bank_name": "Punjab National Bank",
       "source_url": "https://pnb.bank.in/Interest-Rates-Deposit.html",
       "slab": "Below Rs. 3 crore",
@@ -517,7 +517,7 @@
       "source_url": "https://www.unionbankofindia.bank.in/en/details/rate-of-interest",
       "slab": "< Rs. 3 Cr",
       "effective_date": "2026-12-21",
-      "scraped_at": "2026-03-31T00:00:00Z",
+      "scraped_at": "2026-06-05T00:00:00Z",
       "rates": [
         {
           "raw_tenure": "7-14 Days",
@@ -635,7 +635,7 @@
           "senior_rate": 7.25,
           "super_senior_rate": 7.5,
           "is_special_scheme": true,
-          "scheme_name": null,
+          "scheme_name": "400 Days Special Scheme",
           "effective_yield_general": 6.92,
           "effective_yield_senior": 7.45
         },
@@ -647,7 +647,7 @@
           "senior_rate": 7.3,
           "super_senior_rate": 7.55,
           "is_special_scheme": true,
-          "scheme_name": null,
+          "scheme_name": "444 Days Special Scheme",
           "effective_yield_general": 6.98,
           "effective_yield_senior": 7.5
         },
@@ -671,7 +671,7 @@
           "senior_rate": 7.45,
           "super_senior_rate": 7.7,
           "is_special_scheme": true,
-          "scheme_name": null,
+          "scheme_name": "555 Days Special Scheme",
           "effective_yield_general": 7.13,
           "effective_yield_senior": 7.66
         },
@@ -695,7 +695,7 @@
           "senior_rate": 6.8,
           "super_senior_rate": 7.05,
           "is_special_scheme": true,
-          "scheme_name": null,
+          "scheme_name": "997 Days Special Scheme",
           "effective_yield_general": 6.45,
           "effective_yield_senior": 6.98
         },
