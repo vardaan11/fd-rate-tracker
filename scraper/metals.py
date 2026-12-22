@@ -69,73 +69,62 @@ def extract_table_grid(table) -> list[list[str]]:
 
 
 def parse_ibja_soup(soup: BeautifulSoup) -> dict | None:
-    # Strategy A: Column-based table (Date | 999 | 995 | 916 | 750 | 585 | Silver 999 | Platinum 999)
+    # Priority 1: Today's live vertical table (Purity | AM | PM)
     for table in soup.find_all("table"):
         grid = extract_table_grid(table)
-        if len(grid) < 2:
+        if len(grid) < 4:
+            continue
+        header = [c.lower() for c in grid[0]]
+        am_idx = next((i for i, h in enumerate(header) if h == "am" or "am" in h.split()), None)
+        pm_idx = next((i for i, h in enumerate(header) if h == "pm" or "pm" in h.split()), None)
+        if am_idx is None and pm_idx is None:
             continue
 
-        # Header rows sit at the top before numeric rate rows (>= 10,000) begin
-        header_rows = []
-        data_start = 0
-        for idx, row in enumerate(grid[:4]):
-            big_nums = [n for c in row if (n := parse_number(c)) and n >= 10_000]
-            if big_nums:
-                data_start = idx
-                break
-            header_rows.append(row)
-            data_start = idx + 1
+        g24 = g22 = g18 = s999 = None
+        used_pm = False
 
-        if not header_rows or data_start >= len(grid):
-            continue
-
-        max_cols = max(len(r) for r in header_rows)
-        col_headers = [
-            " ".join(r[c] for r in header_rows if c < len(r)).lower()
-            for c in range(max_cols)
-        ]
-
-        g24_cols = [c for c, h in enumerate(col_headers) if "999" in h and "silver" not in h and "platinum" not in h]
-        g22_cols = [c for c, h in enumerate(col_headers) if "916" in h or "22k" in h or "22 kt" in h]
-        g18_cols = [c for c, h in enumerate(col_headers) if "750" in h or "18k" in h or "18 kt" in h]
-        s999_cols = [c for c, h in enumerate(col_headers) if "silver" in h]
-
-        if not (g24_cols and s999_cols):
-            continue
-
-        def pick_col(row: list[str], cols: list[int], normalizer) -> float | None:
-            # Prefer PM column if both AM & PM exist, else scan left-to-right
-            ordered = sorted(cols, key=lambda c: (0 if "pm" in col_headers[c] else 1, c))
-            for c in ordered:
-                if c < len(row):
-                    val = normalizer(parse_number(row[c]))
-                    if val:
-                        return val
+        def pick_am_pm(row: list[str], normalizer) -> float | None:
+            nonlocal used_pm
+            if pm_idx is not None and pm_idx < len(row):
+                v = normalizer(parse_number(row[pm_idx]))
+                if v:
+                    used_pm = True
+                    return v
+            if am_idx is not None and am_idx < len(row):
+                v = normalizer(parse_number(row[am_idx]))
+                if v:
+                    return v
             return None
 
-        for row in grid[data_start:]:
-            g24 = pick_col(row, g24_cols, normalize_gold_per_gram)
-            s999 = pick_col(row, s999_cols, normalize_silver_per_gram)
-            if g24 and s999:
-                g22 = pick_col(row, g22_cols, normalize_gold_per_gram)
-                g18 = pick_col(row, g18_cols, normalize_gold_per_gram)
-                rate_date = row[0] if row and re.search(r"\d{1,2}[-/]\w{2,3}[-/]\d{2,4}", row[0]) else ""
-                return {
-                    "asOf": datetime.now(timezone.utc).isoformat(),
-                    "rateDate": rate_date,
-                    "source": "IBJA Official Benchmark (excl. GST)",
-                    "goldPerGram": {
-                        "24K": g24,
-                        "22K": g22 or round(g24 * 0.916, 2),
-                        "18K": g18 or round(g24 * 0.75, 2),
-                    },
-                    "silverPerGram": {
-                        "999": s999,
-                        "925": round(s999 * 0.925, 2),
-                    },
-                }
+        for row in grid[1:]:
+            label = (row[0] if row else "").lower()
+            if "gold" in label and "999" in label:
+                g24 = pick_am_pm(row, normalize_gold_per_gram)
+            elif "gold" in label and "916" in label:
+                g22 = pick_am_pm(row, normalize_gold_per_gram)
+            elif "gold" in label and "750" in label:
+                g18 = pick_am_pm(row, normalize_gold_per_gram)
+            elif "silver" in label and "999" in label:
+                s999 = pick_am_pm(row, normalize_silver_per_gram)
 
-    # Strategy B: Known ASP.NET span/label IDs (PM preferred, AM fallback)
+        if g24 and s999:
+            session = "PM" if used_pm else "AM"
+            return {
+                "asOf": datetime.now(timezone.utc).isoformat(),
+                "rateDate": datetime.now(timezone.utc).strftime("%d/%m/%Y"),
+                "source": f"IBJA Official {session} Benchmark (excl. GST)",
+                "goldPerGram": {
+                    "24K": g24,
+                    "22K": g22 or round(g24 * 0.916, 2),
+                    "18K": g18 or round(g24 * 0.75, 2),
+                },
+                "silverPerGram": {
+                    "999": s999,
+                    "925": round(s999 * 0.925, 2),
+                },
+            }
+
+    # Priority 2: Known ASP.NET span/label IDs (PM preferred, AM fallback)
     def pick_by_ids(ids: list[str], normalizer) -> float | None:
         for el_id in ids:
             el = soup.find(id=re.compile(el_id, re.IGNORECASE))
@@ -152,7 +141,8 @@ def parse_ibja_soup(soup: BeautifulSoup) -> dict | None:
         g18 = pick_by_ids(["lblGold750_PM", "lblGold750_AM", "GoldRatesCompare750"], normalize_gold_per_gram)
         return {
             "asOf": datetime.now(timezone.utc).isoformat(),
-            "source": "IBJA Official Benchmark (excl. GST)",
+            "rateDate": "",
+            "source": "IBJA Official Live Benchmark (excl. GST)",
             "goldPerGram": {
                 "24K": g24,
                 "22K": g22 or round(g24 * 0.916, 2),
@@ -164,13 +154,55 @@ def parse_ibja_soup(soup: BeautifulSoup) -> dict | None:
             },
         }
 
+    # Priority 3: Horizontal "Previous Dates Rate" table (weekend/holiday fallback)
+    for table in soup.find_all("table"):
+        grid = extract_table_grid(table)
+        if len(grid) < 2:
+            continue
+        header_rows = []
+        data_start = 0
+        for idx, row in enumerate(grid[:4]):
+            if any((n := parse_number(c)) and n >= 10_000 for c in row):
+                data_start = idx
+                break
+            header_rows.append(row)
+            data_start = idx + 1
+        if not header_rows or data_start >= len(grid):
+            continue
+        max_cols = max(len(r) for r in header_rows)
+        col_headers = [" ".join(r[c] for r in header_rows if c < len(r)).lower() for c in range(max_cols)]
+        g24_cols = [c for c, h in enumerate(col_headers) if "999" in h and "silver" not in h and "platinum" not in h]
+        g22_cols = [c for c, h in enumerate(col_headers) if "916" in h]
+        g18_cols = [c for c, h in enumerate(col_headers) if "750" in h]
+        s999_cols = [c for c, h in enumerate(col_headers) if "silver" in h]
+        if not (g24_cols and s999_cols):
+            continue
+        for row in grid[data_start:]:
+            g24 = next((normalize_gold_per_gram(parse_number(row[c])) for c in g24_cols if c < len(row) and normalize_gold_per_gram(parse_number(row[c]))), None)
+            s999 = next((normalize_silver_per_gram(parse_number(row[c])) for c in s999_cols if c < len(row) and normalize_silver_per_gram(parse_number(row[c]))), None)
+            if g24 and s999:
+                g22 = next((normalize_gold_per_gram(parse_number(row[c])) for c in g22_cols if c < len(row) and normalize_gold_per_gram(parse_number(row[c]))), None)
+                g18 = next((normalize_gold_per_gram(parse_number(row[c])) for c in g18_cols if c < len(row) and normalize_gold_per_gram(parse_number(row[c]))), None)
+                rate_date = row[0] if row and re.search(r"\d{1,2}[-/]\w{2,3}[-/]\d{2,4}", row[0]) else ""
+                return {
+                    "asOf": datetime.now(timezone.utc).isoformat(),
+                    "rateDate": rate_date,
+                    "source": "IBJA Previous Close (excl. GST)",
+                    "goldPerGram": {
+                        "24K": g24,
+                        "22K": g22 or round(g24 * 0.916, 2),
+                        "18K": g18 or round(g24 * 0.75, 2),
+                    },
+                    "silverPerGram": {
+                        "999": s999,
+                        "925": round(s999 * 0.925, 2),
+                    },
+                }
     return None
 
 
 def fetch_ibja_rates() -> dict | None:
     urls = ["https://ibjarates.com/", "https://www.ibjarates.com/"]
-
-    # 1. Fast httpx attempt
     for url in urls:
         try:
             with httpx.Client(headers=HEADERS, follow_redirects=True, timeout=20.0) as client:
@@ -179,11 +211,9 @@ def fetch_ibja_rates() -> dict | None:
             parsed = parse_ibja_soup(BeautifulSoup(resp.text, "html.parser"))
             if parsed:
                 return parsed
-            print(f"[METALS] IBJA httpx loaded ({len(resp.text)} chars) but no rate table matched.", flush=True)
         except Exception as exc:
             print(f"[METALS] IBJA httpx failed ({url}): {exc}", flush=True)
 
-    # 2. Playwright fallback (handles JS-rendered tables or strict TLS/WAF)
     try:
         from playwright.sync_api import sync_playwright
 
@@ -201,14 +231,9 @@ def fetch_ibja_rates() -> dict | None:
                 html = page.content()
             finally:
                 browser.close()
-
-        parsed = parse_ibja_soup(BeautifulSoup(html, "html.parser"))
-        if parsed:
-            return parsed
-        print(f"[METALS] IBJA Playwright loaded ({len(html)} chars) but no rate table matched.", flush=True)
+        return parse_ibja_soup(BeautifulSoup(html, "html.parser"))
     except Exception as exc:
         print(f"[METALS] IBJA Playwright fallback failed: {exc}", flush=True)
-
     return None
 
 
@@ -218,31 +243,20 @@ def fetch_yahoo_spot_fallback() -> dict | None:
         with httpx.Client(headers=HEADERS, timeout=20.0) as client:
             resp = client.get(url)
             resp.raise_for_status()
-            meta = resp.json()["chart"]["result"][0]["meta"]
-            return float(meta["regularMarketPrice"])
+            return float(resp.json()["chart"]["result"][0]["meta"]["regularMarketPrice"])
 
     try:
-        gold_usd_oz = get_price("GC=F")
-        silver_usd_oz = get_price("SI=F")
-        usd_inr = get_price("INR=X")
-
-        g24 = normalize_gold_per_gram((gold_usd_oz / TROY_OZ_GRAMS) * usd_inr * INDIA_LANDED_FACTOR)
-        s999 = normalize_silver_per_gram((silver_usd_oz / TROY_OZ_GRAMS) * usd_inr * INDIA_LANDED_FACTOR)
+        g_oz, s_oz, fx = get_price("GC=F"), get_price("SI=F"), get_price("INR=X")
+        g24 = normalize_gold_per_gram((g_oz / TROY_OZ_GRAMS) * fx * INDIA_LANDED_FACTOR)
+        s999 = normalize_silver_per_gram((s_oz / TROY_OZ_GRAMS) * fx * INDIA_LANDED_FACTOR)
         if not (g24 and s999):
             return None
-
         return {
             "asOf": datetime.now(timezone.utc).isoformat(),
-            "source": "Spot + FX + Est. Indian Duty/GST (Fallback)",
-            "goldPerGram": {
-                "24K": g24,
-                "22K": round(g24 * 0.916, 2),
-                "18K": round(g24 * 0.75, 2),
-            },
-            "silverPerGram": {
-                "999": s999,
-                "925": round(s999 * 0.925, 2),
-            },
+            "rateDate": "",
+            "source": "Spot + FX Fallback",
+            "goldPerGram": {"24K": g24, "22K": round(g24 * 0.916, 2), "18K": round(g24 * 0.75, 2)},
+            "silverPerGram": {"999": s999, "925": round(s999 * 0.925, 2)},
         }
     except Exception as exc:
         print(f"[METALS] Yahoo fallback failed: {exc}", flush=True)
