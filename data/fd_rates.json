@@ -1,5 +1,5 @@
 {
-  "last_checked_at": "2026-12-22T16:58:29.225334+00:00",
+  "last_checked_at": "2026-12-23T07:56:45.821681+00:00",
   "banks": {
     "SBI": {
       "bank_code": "SBI",
@@ -148,8 +148,8 @@
       "bank_name": "ICICI Bank",
       "source_url": "https://www.icici.bank.in/personal-banking/deposits/fixed-deposit/fd-interest-rates",
       "slab": "Less than ₹3 Cr.",
-      "effective_date": "2026-12-22",
-      "scraped_at": "2023-10-27T00:00:00Z",
+      "effective_date": "2026-12-23",
+      "scraped_at": "2024-03-01T00:00:00Z",
       "rates": [
         {
           "raw_tenure": "7 to 45 Days",
@@ -729,9 +729,9 @@
       "bank_code": "HDFC",
       "bank_name": "HDFC Bank",
       "source_url": "https://www.hdfc.bank.in/fixed-deposit/fd-interest-rate",
-      "slab": "Below Rs 3 Crore",
+      "slab": "Below 3 Crore",
       "effective_date": "2026-12-16",
-      "scraped_at": "2026-12-18",
+      "scraped_at": "2026-12-16T00:00:00Z",
       "rates": [
         {
           "raw_tenure": "7 - 14 days",
@@ -832,7 +832,7 @@
         {
           "raw_tenure": "1 Year to < 15 months",
           "min_days": 365,
-          "max_days": 456,
+          "max_days": 455,
           "general_rate": 6.6,
           "senior_rate": 7.1,
           "super_senior_rate": null,
@@ -843,7 +843,7 @@
         },
         {
           "raw_tenure": "15 months to < 18 months",
-          "min_days": 457,
+          "min_days": 456,
           "max_days": 547,
           "general_rate": 6.65,
           "senior_rate": 7.15,
