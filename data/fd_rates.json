@@ -1,5 +1,5 @@
 {
-  "last_checked_at": "2026-12-27T07:51:47.634163+00:00",
+  "last_checked_at": "2026-12-28T08:54:00.914108+00:00",
   "banks": {
     "SBI": {
       "bank_code": "SBI",
@@ -148,8 +148,8 @@
       "bank_name": "ICICI Bank",
       "source_url": "https://www.icici.bank.in/personal-banking/deposits/fixed-deposit/fd-interest-rates",
       "slab": "Less than ₹3 Cr.",
-      "effective_date": "2026-12-24",
-      "scraped_at": "2026-03-29",
+      "effective_date": "2026-12-28",
+      "scraped_at": "2026-06-06T00:00:00Z",
       "rates": [
         {
           "raw_tenure": "7 to 45 Days",
@@ -731,7 +731,7 @@
       "source_url": "https://www.hdfc.bank.in/fixed-deposit/fd-interest-rate",
       "slab": "Below Rs 3 Crore",
       "effective_date": "2026-12-16",
-      "scraped_at": "2026-12-19T00:00:00Z",
+      "scraped_at": "2026-03-29",
       "rates": [
         {
           "raw_tenure": "7 - 14 days",
@@ -832,7 +832,7 @@
         {
           "raw_tenure": "1 Year to < 15 months",
           "min_days": 365,
-          "max_days": 456,
+          "max_days": 455,
           "general_rate": 6.6,
           "senior_rate": 7.1,
           "super_senior_rate": null,
@@ -843,7 +843,7 @@
         },
         {
           "raw_tenure": "15 months to < 18 months",
-          "min_days": 457,
+          "min_days": 456,
           "max_days": 547,
           "general_rate": 6.65,
           "senior_rate": 7.15,
@@ -897,7 +897,7 @@
           "senior_rate": 7.5,
           "super_senior_rate": null,
           "is_special_scheme": true,
-          "scheme_name": "35 months Special FD",
+          "scheme_name": "2 Years 11 Months Special FD",
           "effective_yield_general": 7.08,
           "effective_yield_senior": 7.71
         },
@@ -916,7 +916,7 @@
         {
           "raw_tenure": "3 Years 1 day to < 4 Years 7 Months",
           "min_days": 1096,
-          "max_days": 1675,
+          "max_days": 1673,
           "general_rate": 6.75,
           "senior_rate": 7.25,
           "super_senior_rate": null,
@@ -927,19 +927,19 @@
         },
         {
           "raw_tenure": "4 Year 7 Months (55 months)",
-          "min_days": 1676,
-          "max_days": 1676,
+          "min_days": 1674,
+          "max_days": 1674,
           "general_rate": 6.75,
           "senior_rate": 7.25,
           "super_senior_rate": null,
           "is_special_scheme": true,
-          "scheme_name": "55 months Special FD",
+          "scheme_name": "4 Year 7 Months Special FD",
           "effective_yield_general": 6.92,
           "effective_yield_senior": 7.45
         },
         {
           "raw_tenure": "4 Year 7 Months 1 day <=5 Years",
-          "min_days": 1677,
+          "min_days": 1675,
           "max_days": 1825,
           "general_rate": 6.75,
           "senior_rate": 7.25,
