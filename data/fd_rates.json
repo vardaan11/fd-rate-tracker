@@ -1,5 +1,5 @@
 {
-  "last_checked_at": "2026-12-28T08:54:00.914108+00:00",
+  "last_checked_at": "2026-12-29T08:53:08.803325+00:00",
   "banks": {
     "SBI": {
       "bank_code": "SBI",
@@ -147,9 +147,9 @@
       "bank_code": "ICICI",
       "bank_name": "ICICI Bank",
       "source_url": "https://www.icici.bank.in/personal-banking/deposits/fixed-deposit/fd-interest-rates",
-      "slab": "Less than ₹3 Cr.",
-      "effective_date": "2026-12-28",
-      "scraped_at": "2026-06-06T00:00:00Z",
+      "slab": "Less than 3Cr",
+      "effective_date": "2026-12-29",
+      "scraped_at": "2024-03-31T00:00:00Z",
       "rates": [
         {
           "raw_tenure": "7 to 45 Days",
@@ -729,9 +729,9 @@
       "bank_code": "HDFC",
       "bank_name": "HDFC Bank",
       "source_url": "https://www.hdfc.bank.in/fixed-deposit/fd-interest-rate",
-      "slab": "Below Rs 3 Crore",
+      "slab": "Below 3 Crore",
       "effective_date": "2026-12-16",
-      "scraped_at": "2026-03-29",
+      "scraped_at": "2026-12-16T12:00:00Z",
       "rates": [
         {
           "raw_tenure": "7 - 14 days",
@@ -844,7 +844,7 @@
         {
           "raw_tenure": "15 months to < 18 months",
           "min_days": 456,
-          "max_days": 547,
+          "max_days": 546,
           "general_rate": 6.65,
           "senior_rate": 7.15,
           "super_senior_rate": null,
@@ -855,7 +855,7 @@
         },
         {
           "raw_tenure": "18 months to < 21 months",
-          "min_days": 548,
+          "min_days": 547,
           "max_days": 638,
           "general_rate": 6.75,
           "senior_rate": 7.25,
@@ -916,7 +916,7 @@
         {
           "raw_tenure": "3 Years 1 day to < 4 Years 7 Months",
           "min_days": 1096,
-          "max_days": 1673,
+          "max_days": 1674,
           "general_rate": 6.75,
           "senior_rate": 7.25,
           "super_senior_rate": null,
@@ -927,8 +927,8 @@
         },
         {
           "raw_tenure": "4 Year 7 Months (55 months)",
-          "min_days": 1674,
-          "max_days": 1674,
+          "min_days": 1675,
+          "max_days": 1675,
           "general_rate": 6.75,
           "senior_rate": 7.25,
           "super_senior_rate": null,
@@ -939,7 +939,7 @@
         },
         {
           "raw_tenure": "4 Year 7 Months 1 day <=5 Years",
-          "min_days": 1675,
+          "min_days": 1676,
           "max_days": 1825,
           "general_rate": 6.75,
           "senior_rate": 7.25,
