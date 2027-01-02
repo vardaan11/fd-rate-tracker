@@ -1,7 +1,7 @@
 {
-  "asOf": "2027-01-01T08:58:01.509147+00:00",
+  "asOf": "2027-01-02T08:36:48.426150+00:00",
   "rateDate": "01/01/2027",
-  "source": "IBJA Official AM Benchmark (excl. GST)",
+  "source": "IBJA Previous Close (excl. GST)",
   "goldPerGram": {
     "24K": 12367.5,
     "22K": 11328.6,
